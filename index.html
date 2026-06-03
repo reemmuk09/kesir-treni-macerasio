@@ -1,0 +1,513 @@
+<!DOCTYPE html>
+<html lang="tr" dir="ltr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <title>Kesir Treni - Pizza ile Kesirler</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            user-select: none;
+        }
+
+        body {
+            background: linear-gradient(145deg, #1e5a7a 0%, #0e3a5a 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-family: 'Segoe UI', 'Tahoma', 'Arial', sans-serif;
+            padding: 20px;
+        }
+
+        .game-container {
+            background: #fef3d6;
+            border-radius: 80px 80px 50px 50px;
+            box-shadow: 0 25px 40px rgba(0,0,0,0.4), inset 0 1px 4px rgba(255,255,200,0.8);
+            max-width: 1100px;
+            width: 100%;
+            padding: 25px 30px 35px;
+            transition: all 0.3s ease;
+        }
+
+        .screen {
+            text-align: center;
+        }
+
+        .hidden {
+            display: none;
+        }
+
+        .welcome-card, .gameplay-area, .result-card {
+            background: #fff6e8;
+            border-radius: 60px;
+            padding: 30px 20px;
+            box-shadow: inset 0 0 0 3px white, 0 10px 20px rgba(0,0,0,0.2);
+        }
+
+        h1 {
+            color: #d24f2c;
+            font-size: 2.4rem;
+            text-shadow: 3px 3px 0 #ffcf9a;
+            margin-bottom: 15px;
+        }
+
+        .train-icon {
+            font-size: 4rem;
+            margin: 10px 0;
+        }
+
+        label {
+            font-size: 1.3rem;
+            font-weight: bold;
+            color: #2c5a2e;
+            display: block;
+            margin-top: 20px;
+        }
+
+        input {
+            padding: 12px 20px;
+            font-size: 1.2rem;
+            border-radius: 50px;
+            border: 2px solid #dba551;
+            text-align: center;
+            width: 80%;
+            max-width: 250px;
+            margin: 10px auto;
+            display: block;
+            font-family: inherit;
+        }
+
+        .start-btn {
+            background: #4caf50;
+            color: white;
+            font-size: 1.7rem;
+            padding: 12px 35px;
+            border: none;
+            border-radius: 50px;
+            cursor: pointer;
+            margin-top: 15px;
+            font-weight: bold;
+            box-shadow: 0 6px 0 #1f5a21;
+        }
+
+        .start-btn:active {
+            transform: translateY(3px);
+            box-shadow: 0 3px 0 #1f5a21;
+        }
+
+        .game-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: baseline;
+            background: #ffefcf;
+            padding: 15px 20px;
+            border-radius: 50px;
+            margin-bottom: 25px;
+            flex-wrap: wrap;
+        }
+
+        .score-box {
+            background: #2c3e2b;
+            color: #ffec9f;
+            padding: 8px 18px;
+            border-radius: 40px;
+            font-weight: bold;
+            font-size: 1.3rem;
+        }
+
+        .question-area {
+            text-align: center;
+            margin: 30px 0;
+        }
+
+        .pizza-container {
+            background: #fbeabc;
+            border-radius: 120px;
+            padding: 25px;
+            display: inline-block;
+            margin-bottom: 20px;
+            box-shadow: inset 0 0 0 8px #ffd966, 0 12px 25px rgba(0,0,0,0.2);
+        }
+
+        canvas {
+            background: #f5d742;
+            border-radius: 50%;
+            box-shadow: 0 8px 18px rgba(0,0,0,0.2);
+            width: 200px;
+            height: 200px;
+            display: block;
+            margin: 0 auto;
+        }
+
+        .question-text {
+            font-size: 1.9rem;
+            background: #ffd966;
+            display: inline-block;
+            padding: 10px 30px;
+            border-radius: 60px;
+            margin-top: 15px;
+            font-weight: bold;
+            color: #5a2a1a;
+        }
+
+        .options {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 18px;
+            margin: 35px 0 25px;
+        }
+
+        .option-btn {
+            background: #f5bc70;
+            border: 3px solid #f7a440;
+            padding: 14px 24px;
+            font-size: 1.5rem;
+            font-weight: bold;
+            border-radius: 60px;
+            cursor: pointer;
+            transition: 0.1s linear;
+            min-width: 110px;
+            color: #2d281c;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.2);
+        }
+
+        .option-btn:active {
+            transform: scale(0.96);
+        }
+
+        .feedback {
+            font-size: 1.6rem;
+            font-weight: bold;
+            margin: 15px;
+            padding: 12px;
+            border-radius: 40px;
+        }
+
+        .progress {
+            background: #d9c294;
+            border-radius: 30px;
+            height: 12px;
+            width: 100%;
+            margin-top: 20px;
+        }
+
+        .progress-fill {
+            background: #f39c12;
+            width: 0%;
+            height: 12px;
+            border-radius: 30px;
+            transition: 0.3s;
+        }
+
+        footer {
+            margin-top: 20px;
+            font-size: 0.8rem;
+            color: #9b7e5c;
+            text-align: center;
+        }
+
+        @media (max-width: 550px) {
+            .game-container { padding: 15px; }
+            .option-btn { font-size: 1.2rem; padding: 10px 16px; min-width: 80px; }
+            .question-text { font-size: 1.3rem; }
+        }
+    </style>
+</head>
+<body>
+<div class="game-container" id="gameApp">
+    <!-- Welcome Screen -->
+    <div id="welcomeScreen" class="screen">
+        <div class="welcome-card">
+            <div class="train-icon">🚂🍕 Kesir Treni 🍕🚂</div>
+            <h1>Pizza Kesir Macerası</h1>
+            <label>👧🏻👦🏻 Adınızı girin:</label>
+            <input type="text" id="playerName" placeholder="Örn: Efe" maxlength="15">
+            <button class="start-btn" id="startGameBtn">Oyuna Başla 🚂</button>
+        </div>
+    </div>
+
+    <!-- Gameplay Area -->
+    <div id="gameplayScreen" class="screen hidden">
+        <div class="gameplay-area">
+            <div class="game-header">
+                <div class="score-box">⭐ Puan: <span id="scoreValue">0</span></div>
+                <div class="score-box">🎯 Soru <span id="qCounter">1</span>/<span id="totalQuestions">6</span></div>
+            </div>
+            <div class="question-area">
+                <div class="pizza-container">
+                    <canvas id="pizzaCanvas" width="200" height="200"></canvas>
+                </div>
+                <div class="question-text" id="questionText">Doğru parçayı seç</div>
+            </div>
+            <div class="options" id="optionsContainer"></div>
+            <div class="feedback" id="feedbackMsg"></div>
+            <div class="progress"><div class="progress-fill" id="progressFill"></div></div>
+            <footer>🎓 Yarım, Çeyrek, Üçüncü | Cevap verdikten sonra otomatik geçer</footer>
+        </div>
+    </div>
+
+    <!-- Result Screen -->
+    <div id="resultScreen" class="screen hidden">
+        <div class="result-card">
+            <div class="train-icon">🏆🎉</div>
+            <h2>Tebrikler <span id="finalPlayerName"></span>! 🎊</h2>
+            <p style="font-size: 2rem;">⭐ Toplam Puan: <span id="finalScore"></span> / <span id="finalMax"></span></p>
+            <p style="font-size: 1.5rem;" id="starsMessage"></p>
+            <button class="start-btn" id="playAgainBtn">🔄 Tekrar Oyna</button>
+        </div>
+    </div>
+</div>
+
+<script>
+    // ----- SOUND GENERATION using Web Audio API (no external files) -----
+    const AudioContext = window.AudioContext || window.webkitAudioContext;
+    let audioCtx = null;
+
+    function playSound(type) {
+        try {
+            if (!audioCtx) {
+                audioCtx = new AudioContext();
+            }
+            const now = audioCtx.currentTime;
+            const oscillator = audioCtx.createOscillator();
+            const gainNode = audioCtx.createGain();
+            oscillator.connect(gainNode);
+            gainNode.connect(audioCtx.destination);
+            oscillator.type = 'sine';
+            if (type === 'correct') {
+                oscillator.frequency.value = 880; // high beep
+                gainNode.gain.setValueAtTime(0.3, now);
+                gainNode.gain.exponentialRampToValueAtTime(0.0001, now + 0.5);
+                oscillator.start();
+                oscillator.stop(now + 0.4);
+            } else {
+                oscillator.frequency.value = 440; // lower
+                gainNode.gain.setValueAtTime(0.3, now);
+                gainNode.gain.exponentialRampToValueAtTime(0.0001, now + 0.6);
+                oscillator.start();
+                oscillator.stop(now + 0.5);
+            }
+        } catch(e) { console.log("Sound not supported"); }
+    }
+
+    // ----- QUESTIONS (only pizza, includes half, quarter, third) -----
+    const questions = [
+        { type: "half", fraction: "Yarım", value: 0.5, text: "Hangi parça yarım pizzayı gösterir?" },
+        { type: "quarter", fraction: "Çeyrek", value: 0.25, text: "Çeyrek pizza hangisidir?" },
+        { type: "third", fraction: "Üçüncü", value: 1/3, text: "Pizzanın üçte biri hangi parçadır?" },
+        { type: "half", fraction: "Yarım", value: 0.5, text: "Yarım pizzayı işaretle" },
+        { type: "quarter", fraction: "Çeyrek", value: 0.25, text: "Çeyrek dilimi seç" },
+        { type: "third", fraction: "Üçüncü", value: 1/3, text: "Üçte bir dilim hangisidir?" }
+    ];
+
+    function getFractionInfo(type) {
+        if(type === "half") return { name: "Yarım", value: 0.5 };
+        if(type === "quarter") return { name: "Çeyrek", value: 0.25 };
+        return { name: "Üçüncü", value: 1/3 };
+    }
+
+    // Generate 3 options (always includes correct type)
+    function generateOptions(correctType) {
+        let allTypes = ["half", "quarter", "third"];
+        let optsSet = new Set();
+        optsSet.add(correctType);
+        while(optsSet.size < 3) {
+            let rand = allTypes[Math.floor(Math.random() * allTypes.length)];
+            optsSet.add(rand);
+        }
+        let opts = Array.from(optsSet);
+        // shuffle
+        for(let i = opts.length - 1; i > 0; i--) {
+            const j = Math.floor(Math.random() * (i + 1));
+            [opts[i], opts[j]] = [opts[j], opts[i]];
+        }
+        return opts;
+    }
+
+    // Draw pizza with highlighted sector
+    function drawPizza(value) {
+        const canvas = document.getElementById('pizzaCanvas');
+        if(!canvas) return;
+        const ctx = canvas.getContext('2d');
+        const w = canvas.width, h = canvas.height;
+        ctx.clearRect(0, 0, w, h);
+        // base circle
+        ctx.beginPath();
+        ctx.arc(w/2, h/2, w*0.42, 0, Math.PI*2);
+        ctx.fillStyle = "#f5bc70";
+        ctx.fill();
+        ctx.strokeStyle = "#b97f2e";
+        ctx.lineWidth = 3;
+        ctx.stroke();
+        // highlighted sector
+        let angle = value * Math.PI * 2;
+        ctx.beginPath();
+        ctx.moveTo(w/2, h/2);
+        ctx.arc(w/2, h/2, w*0.42, 0, angle);
+        ctx.fillStyle = "#d27d2c";
+        ctx.fill();
+        // fraction text
+        ctx.fillStyle = "#382010";
+        ctx.font = "bold 24px 'Segoe UI'";
+        let fractionText = "";
+        if(Math.abs(value - 0.5) < 0.01) fractionText = "½";
+        else if(Math.abs(value - 0.25) < 0.01) fractionText = "¼";
+        else if(Math.abs(value - 0.333) < 0.02) fractionText = "⅓";
+        ctx.fillText(fractionText, w/2 - 15, h/2 + 10);
+        // divider line
+        ctx.beginPath();
+        ctx.moveTo(w/2, h/2);
+        ctx.lineTo(w/2 + Math.cos(angle) * w*0.42, h/2 + Math.sin(angle) * w*0.42);
+        ctx.stroke();
+        // small pizza emoji
+        ctx.font = "28px 'Segoe UI'";
+        ctx.fillStyle = "#4a2a0c";
+        ctx.fillText("🍕", w-35, 35);
+    }
+
+    // ---------- GAME STATE ----------
+    let playerName = "Kaşif";
+    let currentQuestionIndex = 0;
+    let score = 0;
+    let totalQuestions = questions.length;
+    let answered = false;
+    let currentCorrectType = "";
+    let currentOptionsList = [];
+    let timeoutId = null;
+
+    // DOM elements
+    const welcomeDiv = document.getElementById('welcomeScreen');
+    const gameplayDiv = document.getElementById('gameplayScreen');
+    const resultDiv = document.getElementById('resultScreen');
+    const startBtn = document.getElementById('startGameBtn');
+    const playAgainBtn = document.getElementById('playAgainBtn');
+    const scoreSpan = document.getElementById('scoreValue');
+    const qCounterSpan = document.getElementById('qCounter');
+    const totalQSpan = document.getElementById('totalQuestions');
+    const questionTextSpan = document.getElementById('questionText');
+    const optionsContainer = document.getElementById('optionsContainer');
+    const feedbackDiv = document.getElementById('feedbackMsg');
+    const progressFill = document.getElementById('progressFill');
+    const finalPlayerSpan = document.getElementById('finalPlayerName');
+    const finalScoreSpan = document.getElementById('finalScore');
+    const finalMaxSpan = document.getElementById('finalMax');
+    const starsMessageSpan = document.getElementById('starsMessage');
+
+    function updateUI() {
+        scoreSpan.innerText = score;
+        qCounterSpan.innerText = currentQuestionIndex + 1;
+        let percent = (currentQuestionIndex / totalQuestions) * 100;
+        progressFill.style.width = percent + "%";
+    }
+
+    function loadQuestion() {
+        if (currentQuestionIndex >= totalQuestions) {
+            endGame();
+            return;
+        }
+        answered = false;
+        // clear any pending auto-next timeout
+        if (timeoutId) clearTimeout(timeoutId);
+        feedbackDiv.innerHTML = "";
+        feedbackDiv.style.color = "black";
+        let q = questions[currentQuestionIndex];
+        currentCorrectType = q.type;
+        questionTextSpan.innerText = q.text;
+        // generate options
+        currentOptionsList = generateOptions(currentCorrectType);
+        optionsContainer.innerHTML = "";
+        currentOptionsList.forEach(optType => {
+            let { name, value } = getFractionInfo(optType);
+            let btn = document.createElement('button');
+            btn.className = "option-btn";
+            btn.innerText = name + " 🍕";
+            btn.dataset.type = optType;
+            btn.addEventListener('click', () => handleAnswer(optType, value, btn));
+            optionsContainer.appendChild(btn);
+        });
+        // draw pizza based on correct value
+        let correctVal = getFractionInfo(currentCorrectType).value;
+        drawPizza(correctVal);
+        updateUI();
+    }
+
+    function handleAnswer(chosenType, chosenVal, btnElement) {
+        if (answered) return;
+        let isCorrect = (chosenType === currentCorrectType);
+        answered = true;
+
+        if (isCorrect) {
+            score += 10;
+            playSound('correct');
+            feedbackDiv.innerHTML = "✅✅ Harika! Doğru cevap +10 puan ✅✅";
+            feedbackDiv.style.color = "#2b6e2f";
+            btnElement.style.background = "#a5d6a5";
+        } else {
+            playSound('wrong');
+            feedbackDiv.innerHTML = `❌ Maalesef yanlış! Doğru cevap: ${getFractionInfo(currentCorrectType).name} 🍕 ❌`;
+            feedbackDiv.style.color = "#b13b2d";
+            btnElement.style.background = "#f5a3a3";
+            // highlight correct button
+            Array.from(optionsContainer.children).forEach(btn => {
+                if(btn.dataset.type === currentCorrectType) {
+                    btn.style.background = "#9fd99f";
+                }
+            });
+        }
+        updateUI();
+
+        // auto move to next question after 1.2 seconds
+        timeoutId = setTimeout(() => {
+            currentQuestionIndex++;
+            loadQuestion();
+        }, 1200);
+    }
+
+    function endGame() {
+        gameplayDiv.classList.add('hidden');
+        resultDiv.classList.remove('hidden');
+        finalPlayerSpan.innerText = playerName;
+        let maxScore = totalQuestions * 10;
+        finalScoreSpan.innerText = score;
+        finalMaxSpan.innerText = maxScore;
+        let starPercent = (score / maxScore) * 100;
+        if (starPercent >= 90) starsMessageSpan.innerHTML = "🌟🌟🌟 Mükemmel! Kesir ustası oldun! 🌟🌟🌟";
+        else if (starPercent >= 70) starsMessageSpan.innerHTML = "🌟🌟 Çok iyi! Yarım, çeyrek ve üçüncüyü öğrendin 🌟";
+        else if (starPercent >= 50) starsMessageSpan.innerHTML = "🌟 İyi, tekrar oynayarak yıldızlarını topla 🌟";
+        else starsMessageSpan.innerHTML = "💪 Pes etme! Bir kez daha dene, kesirler çok eğlenceli 💪";
+    }
+
+    function startGame() {
+        let nameInput = document.getElementById('playerName').value.trim();
+        if (nameInput !== "") playerName = nameInput;
+        else playerName = "Kaşif";
+        score = 0;
+        currentQuestionIndex = 0;
+        answered = false;
+        if (timeoutId) clearTimeout(timeoutId);
+        updateUI();
+        totalQSpan.innerText = totalQuestions;
+        welcomeDiv.classList.add('hidden');
+        gameplayDiv.classList.remove('hidden');
+        resultDiv.classList.add('hidden');
+        loadQuestion();
+    }
+
+    startBtn.addEventListener('click', startGame);
+    playAgainBtn.addEventListener('click', () => {
+        welcomeDiv.classList.remove('hidden');
+        gameplayDiv.classList.add('hidden');
+        resultDiv.classList.add('hidden');
+        if (timeoutId) clearTimeout(timeoutId);
+        // reset any global state
+        score = 0;
+        currentQuestionIndex = 0;
+        answered = false;
+    });
+</script>
+</body>
+</html>
